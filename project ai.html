@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Vision-Based Door Stopper</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f8fb;
+      color: #333;
+    }
+
+    header {
+      background: #004aad;
+      color: white;
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 2.5rem;
+    }
+
+    header p {
+      margin-top: 0.5rem;
+      font-size: 1.2rem;
+    }
+
+    section {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 1.5rem;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      color: #004aad;
+      margin-top: 0;
+    }
+
+    ul {
+      line-height: 1.8;
+    }
+
+    .image-container {
+      text-align: center;
+      margin: 2rem 0;
+    }
+
+    .image-container img {
+      max-width: 100%;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      background: #004aad;
+      color: white;
+      margin-top: 2rem;
+    }
+
+    /* Simulation styles */
+    #simulation {
+      max-width: 1000px;
+      margin: 2rem auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 1rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    #ui {
+      margin-bottom: 1rem;
+    }
+
+    button {
+      background: #004aad;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 0 5px;
+    }
+    button:hover { background: #003080; }
+
+    canvas {
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>AI Vision-Based Door Stopper</h1>
+    <p>Smart Safety Solution to Prevent Hand Injuries</p>
+  </header>
+
+  <section>
+    <h2>Problem</h2>
+    <p>Doors can accidentally close on hands, especially with children, causing painful and preventable injuries.</p>
+  </section>
+
+  <section>
+    <h2>Solution</h2>
+    <p>We propose an AI-powered door stopper that uses your smartphone’s camera to detect hands near the door gap. If a hand is detected, the system triggers an alert or automatically prevents the door from closing.</p>
+  </section>
+
+  <section>
+    <h2>How It Works</h2>
+    <ul>
+      <li>📱 Smartphone camera monitors the door gap.</li>
+      <li>🧠 AI hand detection model (MediaPipe or YOLO) processes video in real-time.</li>
+      <li>⚡ If a hand is detected → alert is triggered or door stopper engages.</li>
+      <li>🔗 Can connect with smart hinge or lock systems via Bluetooth/Wi-Fi.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Tools & Technology</h2>
+    <ul>
+      <li>MediaPipe (real-time hand detection)</li>
+      <li>Python + OpenCV / Teachable Machine</li>
+      <li>P5.js for browser-based prototype</li>
+      <li>Smartphone camera integration</li>
+    </ul>
+  </section>
+
+  <section class="image-container">
+    <h2>Concept Visualization</h2>
+    <img src="A_2D_digital_infographic_illustrates_an_AI_Vision-.png" alt="AI Door Stopper Concept">
+  </section>
+
+  <!-- Simulation Section -->
+  <section id="simulation">
+    <h2>Interactive Demo</h2>
+    <p>Click "Start Closing" to see how the door stops when a hand is detected. Use "Refresh" to reset the demo.</p>
+    <div id="ui">
+      <button id="startBtn">Start Closing</button>
+      <button id="resetBtn">Refresh</button>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 AI Vision-Based Door Stopper | Prototype Concept</p>
+  </footer>
+
+  <!-- Three.js for Door Simulation -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js"></script>
+  <script>
+    // Setup scene
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, 900/500, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer();
+    renderer.setSize(900, 500);
+    document.getElementById("simulation").appendChild(renderer.domElement);
+
+    // Lighting
+    const light = new THREE.DirectionalLight(0xffffff, 1);
+    light.position.set(5,5,5);
+    scene.add(light);
+
+    // Door (blue box)
+    const doorGeom = new THREE.BoxGeometry(2,4,0.2);
+    const doorMat = new THREE.MeshPhongMaterial({color:0x004aad});
+    const door = new THREE.Mesh(doorGeom, doorMat);
+    door.position.set(1,0,0);
+    scene.add(door);
+
+    // Frame (wireframe gray box)
+    const frameGeom = new THREE.BoxGeometry(4,4.2,0.2);
+    const frameMat = new THREE.MeshBasicMaterial({color:0xaaaaaa, wireframe:true});
+    const frame = new THREE.Mesh(frameGeom, frameMat);
+    scene.add(frame);
+
+    // Hand (red block)
+    const handGeom = new THREE.BoxGeometry(0.5,0.5,0.5);
+    const handMat = new THREE.MeshPhongMaterial({color:0xff0000});
+    const hand = new THREE.Mesh(handGeom, handMat);
+    hand.position.set(0.5, -1, 0.3);
+    scene.add(hand);
+
+    // Camera
+    camera.position.z = 6;
+
+    // Animation state
+    let closing = false;
+
+    // Start button
+    document.getElementById("startBtn").addEventListener("click", () => {
+      closing = true;
+    });
+
+    // Reset button
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      door.position.set(1,0,0); // reset door position
+      closing = false;
+    });
+
+    // Render loop
+    function animate() {
+      requestAnimationFrame(animate);
+
+      if(closing) {
+        if(door.position.x > 0.5) {
+          door.position.x -= 0.02; // close door
+        } else {
+          closing = false; // Stop closing (hand detected)
+          alert("Hand detected! Door stopped.");
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+
+</body>
+</html>
